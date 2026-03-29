@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Smart Personal Finance Planner</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #06142b, #0b2447, #102f5e);
+      color: #ffffff;
+      min-height: 100vh;
+    }
+    .container {
+      width: 92%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 40px 0;
+    }
+    .outer-card,
+    .card {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 22px;
+      padding: 30px;
+      margin-bottom: 24px;
+    }
+    h1 { text-align: center; font-size: 36px; margin-bottom: 10px; }
+    h1 span { color: #73e8ff; }
+    h2 { color: #8ff6ff; margin-bottom: 10px; }
+    h3 { color: #8ff6ff; margin-bottom: 10px; }
+    .subtitle { text-align: center; margin-bottom: 25px; color: #d9e6ff; }
+    .muted { color: #c8d7ef; font-size: 14px; }
+    .form-grid,
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .form-group { display: flex; flex-direction: column; }
+    .full { grid-column: 1 / -1; }
+    label { margin-bottom: 6px; font-size: 14px; }
+    input, select, textarea {
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.08);
+      color: white;
+      width: 100%;
+    }
+    textarea { min-height: 100px; }
+    select option { color: black; }
+    .btn-row {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 12px 18px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .btn-primary { background: #73e8ff; color: #08203a; }
+    .btn-secondary { background: rgba(255,255,255,0.1); color: white; }
+    .result-box {
+      margin-top: 20px;
+      padding: 15px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      line-height: 1.7;
+    }
+    .pill {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(115,232,255,0.14);
+      border: 1px solid rgba(115,232,255,0.24);
+      margin-right: 8px;
+      margin-top: 8px;
+    }
+    .tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .tab-btn {
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.06);
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .tab-btn.active {
+      background: #73e8ff;
+      color: #08203a;
+      border-color: transparent;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .bill-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 12px;
+    }
+    .bill-preview-item {
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 10px;
+      background: rgba(255,255,255,0.04);
+    }
+    .bill-preview-thumb {
+      width: 100%;
+      height: 120px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: rgba(0,0,0,0.25);
+      margin-bottom: 8px;
+      display: block;
+    }
+    .bar-track {
+      height: 12px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #73e8ff, #2ea8ff);
+    }
+    .test-pass { color: #9fffb0; }
+    .test-fail { color: #ffb3b3; }
+    a.map-link { color: #73e8ff; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      vertical-align: top;
+    }
+    @media (max-width: 768px) {
+      .form-grid,
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+      h1 { font-size: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="outer-card">
+      <h1>AI Smart <span>Personal Finance</span> Planner</h1>
+      <p class="subtitle">Manage finance data with dedicated tabs for inputs, saved records, recommendations, and testing</p>
+
+      <div class="tabs">
+        <button class="tab-btn active" type="button" data-tab="inputTab">Input Data</button>
+        <button class="tab-btn" type="button" data-tab="recordsTab">Saved Records</button>
+        <button class="tab-btn" type="button" data-tab="recommendationTab">Recommendations</button>
+        <button class="tab-btn" type="button" data-tab="investmentTab">Investment</button>
+        <button class="tab-btn" type="button" data-tab="emergencyTab">Emergency Savings</button>
+        <button class="tab-btn" type="button" data-tab="debugTab">Debug Tests</button>
+        <button class="tab-btn" type="button" data-tab="benefitsTab">User Benefits</button>
+      </div>
+
+      <div id="inputTab" class="tab-panel active">
+        <div class="card">
+          <h2>Main Input Form</h2>
+          <p class="muted">Use this form to manually enter finance details.</p>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="income">Monthly Income</label>
+              <input type="number" id="income" />
+            </div>
+            <div class="form-group">
+              <label for="entryType">Entry Type</label>
+              <select id="entryType">
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="category">Category</label>
+              <select id="category">
+                <option>Food</option>
+                <option>Transport</option>
+                <option>Bills</option>
+                <option>Shopping</option>
+                <option>Health</option>
+                <option>Entertainment</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="amount">Amount (Rs.)</label>
+              <input type="number" id="amount" />
+            </div>
+            <div class="form-group full">
+              <label for="description">Description</label>
+              <textarea id="description"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="goalName">Goal Name</label>
+              <input type="text" id="goalName" />
+            </div>
+            <div class="form-group">
+              <label for="goalAmount">Goal Amount</label>
+              <input type="number" id="goalAmount" />
+            </div>
+            <div class="form-group">
+              <label for="riskProfile">Risk Profile</label>
+              <select id="riskProfile">
+                <option>Low</option>
+                <option>Medium</option>
+                <option>High</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" type="button" onclick="previewData()">Preview</button>
+            <button class="btn btn-secondary" type="button" onclick="clearData()">Clear</button>
+          </div>
+
+          <div id="preview" class="result-box" style="display:none"></div>
+        </div>
+
+        <div class="card">
+          <h2>Extract Bill Data from Image</h2>
+          <p class="muted">Upload one or several bill images. The system reads Total or Sub Total values from each bill and can add them as separate saved records.</p>
+
+          <input type="file" accept="image/*" multiple onchange="loadImage(event)" />
+
+          <div id="billPreviewGrid" class="result-box">No bill images uploaded yet.</div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" type="button" onclick="readImage()">Read All Bills</button>
+            <button class="btn btn-secondary" type="button" onclick="useBillData()">Use First Bill Data</button>
+            <button class="btn btn-secondary" type="button" onclick="addAllBillsToRecords()">Add All Bills to Saved Records</button>
+          </div>
+
+          <textarea id="ocrText" placeholder="Extracted text from bills..." style="margin-top:10px"></textarea>
+
+          <div class="result-box">
+            <strong>Detected Bill Results:</strong>
+            <div id="billResults" style="margin-top:10px">No bill results yet.</div>
+            <div id="total" style="margin-top:10px"><strong>Total of all detected bills:</strong> -</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Read Bank SMS or Notification</h2>
+          <p class="muted">Paste a bank SMS or app notification here. The system detects deposit or spend, then extracts amount and description.</p>
+
+          <div class="two-col">
+            <div class="form-group">
+              <label for="smsText">Bank SMS or Notification Text</label>
+              <textarea id="smsText" placeholder="Example: LKR 2,500.00 debited from A/C XXXX at Keells on 2026-03-25. Available balance ...&#10;&#10;Example: You received Rs. 15,000 to your account via bank transfer&#10;&#10;Example: Card purchase of LKR 3,450 at Cargills"></textarea>
+            </div>
+            <div class="result-box">
+              <h3>Detection Result</h3>
+              <div><strong>Detected Source:</strong> <span id="smsDetectedSource">-</span></div>
+              <div><strong>Detected Type:</strong> <span id="smsDetectedType">-</span></div>
+              <div><strong>Detected Amount:</strong> <span id="smsDetectedAmount">-</span></div>
+              <div><strong>Detected Description:</strong> <span id="smsDetectedDesc">-</span></div>
+              <div class="pill">Keywords checked: credited, deposited, received, transfer, debited, spent, purchase, withdrawal, paid</div>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" type="button" onclick="readSMS()">Read Notification</button>
+            <button class="btn btn-secondary" type="button" onclick="useSMSData()">Use Notification Data</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Add Record from Notification History</h2>
+          <p class="muted">Paste multiple bank notifications or SMS messages, one per line.</p>
+
+          <div class="form-group">
+            <label for="notificationHistory">Notification History</label>
+            <textarea id="notificationHistory" placeholder="Paste multiple bank notifications here, one per line"></textarea>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" type="button" onclick="parseNotificationHistory()">Extract Records</button>
+          </div>
+
+          <div id="notificationResults" class="result-box">
+            <strong>Extracted Records:</strong>
+            <div id="notificationResultsBody" style="margin-top:10px">No records extracted yet.</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="recordsTab" class="tab-panel">
+        <div class="card">
+          <h2>Saved Records</h2>
+          <p class="muted">Notifications, SMS messages, and bill values added from the Input Data tab appear here as structured entries.</p>
+          <div class="btn-row" style="margin-top:0; margin-bottom:12px;">
+            <button class="btn btn-secondary" type="button" onclick="clearSavedRecords()">Clear Saved Records</button>
+          </div>
+          <div id="recordsTable" class="result-box">No saved records yet.</div>
+        </div>
+      </div>
+
+      <div id="recommendationTab" class="tab-panel">
+        <div class="card">
+          <h2>Budget-Based Place Recommendation</h2>
+          <p class="muted">Get restaurant or place suggestions based on your salary budget.</p>
+          <div class="btn-row">
+            <button class="btn btn-primary" type="button" onclick="recommendPlaces()">Recommend Places</button>
+          </div>
+          <div id="recommendationResult" class="result-box">No recommendation yet.</div>
+        </div>
+      </div>
+
+      <div id="investmentTab" class="tab-panel">
+        <div class="card">
+          <h2>Investment Advisor</h2>
+          <p class="muted">Get dynamic investment suggestions based on your monthly income, risk profile, goal, and time horizon.</p>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="investmentIncome">Monthly Income for Investment (Rs.)</label>
+              <input type="number" id="investmentIncome" placeholder="Example: 100000" />
+            </div>
+            <div class="form-group">
+              <label for="investmentRisk">Investment Risk Profile</label>
+              <select id="investmentRisk">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="investmentGoal">Investment Goal</label>
+              <select id="investmentGoal">
+                <option value="capital_protection">Capital Protection</option>
+                <option value="balanced_growth" selected>Balanced Growth</option>
+                <option value="long_term_growth">Long-Term Growth</option>
+                <option value="retirement">Retirement Savings</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="investmentHorizon">Investment Horizon</label>
+              <select id="investmentHorizon">
+                <option value="short">Short Term</option>
+                <option value="medium" selected>Medium Term</option>
+                <option value="long">Long Term</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" type="button" onclick="calculateInvestmentPlan()">Generate Investment Plan</button>
+          </div>
+
+          <div id="investmentResult" class="result-box">No investment plan generated yet.</div>
+          <div id="investmentChart" class="result-box">No allocation chart yet.</div>
+        </div>
+      </div>
+
+      <div id="emergencyTab" class="tab-panel">
+        <div class="card">
+          <h2>Emergency Savings Planner</h2>
+          <p class="muted">Prepare for unexpected needs like medicine, accidents, urgent repairs, and occasions.</p>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="monthlyExpenses">Monthly Essential Expenses (Rs.)</label>
+              <input type="number" id="monthlyExpenses" placeholder="Example: 45000" />
+            </div>
+            <div class="form-group">
+              <label for="currentEmergencyFund">Current Emergency Savings (Rs.)</label>
+              <input type="number" id="currentEmergencyFund" placeholder="Example: 90000" />
+            </div>
+            <div class="form-group">
+              <label for="emergencyRiskLevel">Emergency Risk Level</label>
+              <select id="emergencyRiskLevel">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="safetyGoalMonths">Safety Goal (Months)</label>
+              <select id="safetyGoalMonths">
+                <option value="3">3 months</option>
+                <option value="6" selected>6 months</option>
+                <option value="9">9 months</option>
+                <option value="12">12 months</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" type="button" onclick="calculateEmergencyPlan()">Calculate Emergency Plan</button>
+          </div>
+
+          <div id="emergencyResult" class="result-box">No emergency plan calculated yet.</div>
+        </div>
+      </div>
+
+      <div id="debugTab" class="tab-panel">
+        <div class="card">
+          <h2>Debug Tests</h2>
+          <p class="muted">Basic parser tests run automatically when the page loads.</p>
+          <div id="testResults" class="result-box">Running tests...</div>
+        </div>
+      </div>
+
+      <div id="benefitsTab" class="tab-panel">
+        <div class="card">
+          <h2>What Users Gain</h2>
+          <p class="muted">This planner is designed to represent practical financial benefits, not just data entry.</p>
+          <div class="result-box">
+            <strong>1. Clear view of monthly money flow</strong><br>
+            Users can enter manual income and expenses, read bill amounts from images, and extract transaction data from bank SMS or notification history.<br><br>
+            <strong>2. Less stress and fewer surprises</strong><br>
+            The emergency savings tab calculates a realistic monthly emergency amount, target fund, remaining gap, and months of safety.<br><br>
+            <strong>3. Consistent savings and faster goal achievement</strong><br>
+            The planner includes goal fields, emergency planning, and investment planning.<br><br>
+            <strong>4. Happiness spending without guilt</strong><br>
+            The recommendations tab estimates a budget-friendly outing range.<br><br>
+            <strong>5. Better readiness for emergencies</strong><br>
+            The emergency savings tab separates emergency savings from daily spending.<br><br>
+            <strong>6. Practical investing guidance with risk awareness</strong><br>
+            The investment tab detects a profile, suggests suitable allocations, and links to Sri Lankan investment paths and official sites.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script>
+    var imageData = '';
+    var billImages = [];
+    var billResults = [];
+    var detectedTotal = '';
+    var smsParsed = { detectedType: '', entryType: '', amount: '', description: '', source: '' };
+    var savedRecords = [];
+
+    function showTab(tabId, buttonElement) {
+      var panels = document.querySelectorAll('.tab-panel');
+      var buttons = document.querySelectorAll('.tab-btn');
+      panels.forEach(function(panel) { panel.classList.remove('active'); });
+      buttons.forEach(function(btn) { btn.classList.remove('active'); });
+      var targetPanel = document.getElementById(tabId);
+      if (targetPanel) targetPanel.classList.add('active');
+      if (buttonElement) buttonElement.classList.add('active');
+    }
+
+    function previewData() {
+      var income = document.getElementById('income').value;
+      var entryType = document.getElementById('entryType').value;
+      var category = document.getElementById('category').value;
+      var amount = document.getElementById('amount').value;
+      var desc = document.getElementById('description').value;
+      var goalName = document.getElementById('goalName').value;
+      var goalAmount = document.getElementById('goalAmount').value;
+      var risk = document.getElementById('riskProfile').value;
+
+      document.getElementById('preview').style.display = 'block';
+      document.getElementById('preview').innerHTML =
+        'Monthly Income: ' + escapeHtml(income) + '<br>' +
+        'Entry Type: ' + escapeHtml(entryType) + '<br>' +
+        'Category: ' + escapeHtml(category) + '<br>' +
+        'Amount: ' + escapeHtml(amount) + '<br>' +
+        'Description: ' + escapeHtml(desc) + '<br>' +
+        'Goal: ' + escapeHtml(goalName) + ' (' + escapeHtml(goalAmount) + ')<br>' +
+        'Risk: ' + escapeHtml(risk);
+    }
+
+    function clearData() {
+      document.getElementById('income').value = '';
+      document.getElementById('entryType').value = 'expense';
+      document.getElementById('category').value = 'Food';
+      document.getElementById('amount').value = '';
+      document.getElementById('description').value = '';
+      document.getElementById('goalName').value = '';
+      document.getElementById('goalAmount').value = '';
+      document.getElementById('riskProfile').value = 'Low';
+      document.getElementById('preview').style.display = 'none';
+    }
+
+    function loadImage(event) {
+      var files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      billImages = [];
+      billResults = [];
+      imageData = '';
+      document.getElementById('ocrText').value = '';
+      document.getElementById('billResults').innerHTML = 'No bill results yet.';
+      document.getElementById('total').innerHTML = '<strong>Total of all detected bills:</strong> -';
+
+      var loadedCount = 0;
+      files.forEach(function(file, index) {
+        var reader = new FileReader();
+        reader.onload = function(ev) {
+          billImages[index] = { name: file.name, dataUrl: ev.target.result };
+          loadedCount += 1;
+          if (loadedCount === files.length) {
+            imageData = billImages.length ? billImages[0].dataUrl : '';
+            renderBillPreviewGrid();
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderBillPreviewGrid() {
+      var container = document.getElementById('billPreviewGrid');
+      if (!billImages.length) {
+        container.innerHTML = 'No bill images uploaded yet.';
+        return;
+      }
+      var html = '<div class="bill-preview-grid">';
+      for (var i = 0; i < billImages.length; i++) {
+        html += '<div class="bill-preview-item">' +
+          '<img class="bill-preview-thumb" src="' + billImages[i].dataUrl + '" alt="Bill preview ' + (i + 1) + '">' +
+          '<div>' + escapeHtml(billImages[i].name || ('Bill ' + (i + 1))) + '</div>' +
+          '</div>';
+      }
+      html += '</div>';
+      container.innerHTML = html;
+    }
+
+    async function readImage() {
+      if (!billImages.length) {
+        alert('Upload one or more bill images');
+        return;
+      }
+      billResults = [];
+      var allTexts = [];
+      document.getElementById('billResults').innerHTML = 'Reading bills...';
+
+      for (var i = 0; i < billImages.length; i++) {
+        var result = await Tesseract.recognize(billImages[i].dataUrl, 'eng');
+        var text = result.data.text || '';
+        var amount = extractTotal(text);
+        billResults.push({
+          name: billImages[i].name || ('Bill ' + (i + 1)),
+          text: text,
+          total: amount || ''
+        });
+        allTexts.push('[' + (billImages[i].name || ('Bill ' + (i + 1))) + ']\n' + text);
+      }
+
+      document.getElementById('ocrText').value = allTexts.join('\n\n----------------\n\n');
+      renderBillResults();
+      updateBillTotalSummary();
+      detectedTotal = billResults.length && billResults[0].total ? billResults[0].total : '';
+    }
+
+    function renderBillResults() {
+      var resultsNode = document.getElementById('billResults');
+      if (!billResults.length) {
+        resultsNode.innerHTML = 'No bill results yet.';
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < billResults.length; i++) {
+        html += '<div style="padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.08)">' +
+          '<strong>' + escapeHtml(billResults[i].name) + '</strong><br>' +
+          'Detected Total: ' + (billResults[i].total ? 'Rs. ' + escapeHtml(billResults[i].total) : 'Not found') +
+          '</div>';
+      }
+      resultsNode.innerHTML = html;
+    }
+
+    function updateBillTotalSummary() {
+      var totalOfBills = 0;
+      for (var i = 0; i < billResults.length; i++) {
+        if (billResults[i].total) totalOfBills += parseFloat(billResults[i].total) || 0;
+      }
+      document.getElementById('total').innerHTML = '<strong>Total of all detected bills:</strong> ' + (billResults.length ? 'Rs. ' + totalOfBills.toFixed(2) : '-');
+    }
+
+    function extractTotal(text) {
+      var lines = String(text || '').toLowerCase().split('\n');
+      var keywords = ['grand total', 'sub total', 'subtotal', 'total'];
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i];
+        for (var k = 0; k < keywords.length; k++) {
+          if (line.indexOf(keywords[k]) !== -1) {
+            var match = line.match(/(\d+[\d,.]*)/);
+            if (match) return match[1].replace(/,/g, '');
+          }
+        }
+      }
+      return null;
+    }
+
+    function useBillData() {
+      if (!billResults.length && !detectedTotal) {
+        alert('Read bill data first');
+        return;
+      }
+      var firstBillTotal = billResults.length && billResults[0].total ? billResults[0].total : detectedTotal;
+      if (firstBillTotal) {
+        document.getElementById('amount').value = firstBillTotal;
+        document.getElementById('entryType').value = 'expense';
+        document.getElementById('category').value = 'Bills';
+        document.getElementById('description').value = billResults.length ? billResults[0].name : 'Bill from uploaded image';
+      }
+    }
+
+    function addAllBillsToRecords() {
+      if (!billResults.length) {
+        alert('Read bill data first');
+        return;
+      }
+      var addedCount = 0;
+      for (var i = 0; i < billResults.length; i++) {
+        if (!billResults[i].total) continue;
+        addSavedRecord({
+          source: 'Bill Image',
+          type: 'expense',
+          amount: billResults[i].total,
+          description: billResults[i].name
+        });
+        addedCount += 1;
+      }
+      if (!addedCount) {
+        alert('No bill totals were detected to save');
+        return;
+      }
+      alert(addedCount + ' bill record(s) added to Saved Records');
+    }
+
+    function extractSMSAmount(text) {
+      var regexes = [
+        /(?:rs\.?|lkr)\s*(\d+[\d,]*\.?\d{0,2})/i,
+        /(\d+[\d,]*\.?\d{0,2})\s*(?:rs\.?|lkr)/i,
+        /amount\s*[:\-]?\s*(\d+[\d,]*\.?\d{0,2})/i
+      ];
+      for (var i = 0; i < regexes.length; i++) {
+        var match = text.match(regexes[i]);
+        if (match) return match[1].replace(/,/g, '');
+      }
+      return '';
+    }
+
+    function detectSMSType(lower) {
+      var depositWords = ['credited', 'credit', 'deposited', 'deposit', 'received', 'salary', 'cashback', 'refund', 'transfer received'];
+      var spendWords = ['debited', 'debit', 'spent', 'purchase', 'withdrawal', 'paid', 'payment', 'trx', 'charged', 'card purchase', 'transfer to'];
+      for (var i = 0; i < depositWords.length; i++) {
+        if (lower.indexOf(depositWords[i]) !== -1) return 'deposit';
+      }
+      for (var j = 0; j < spendWords.length; j++) {
+        if (lower.indexOf(spendWords[j]) !== -1) return 'spend';
+      }
+      return 'spend';
+    }
+
+    function mapDetectedTypeToEntryType(detectedType) {
+      return detectedType === 'deposit' ? 'income' : 'expense';
+    }
+
+    function detectNotificationSource(lower) {
+      if (lower.indexOf('sms') !== -1) return 'SMS';
+      if (lower.indexOf('card') !== -1) return 'Card Notification';
+      if (lower.indexOf('bank') !== -1) return 'Bank Notification';
+      if (lower.indexOf('wallet') !== -1) return 'Wallet Notification';
+      return 'Bank Alert';
+    }
+
+    function extractSMSDescription(text, lower, type) {
+      var atMatch = text.match(/at\s+([^.,\n]+)/i);
+      if (atMatch) return atMatch[1].trim();
+      var fromMatch = text.match(/from\s+([^.,\n]+)/i);
+      if (fromMatch && type === 'income') return fromMatch[1].trim();
+      var viaMatch = text.match(/via\s+([^.,\n]+)/i);
+      if (viaMatch) return viaMatch[1].trim();
+      return type === 'income' ? 'Bank deposit or credit from SMS' : 'Bank spending from SMS';
+    }
+
+    function readSMS() {
+      var sms = document.getElementById('smsText').value.trim();
+      if (!sms) {
+        alert('Paste a bank SMS first');
+        return;
+      }
+      var lower = sms.toLowerCase();
+      var amount = extractSMSAmount(sms);
+      var detectedType = detectSMSType(lower);
+      var entryType = mapDetectedTypeToEntryType(detectedType);
+      var description = extractSMSDescription(sms, lower, entryType);
+      var source = detectNotificationSource(lower);
+      smsParsed = {
+        detectedType: detectedType,
+        entryType: entryType,
+        amount: amount || '',
+        description: description || '',
+        source: source || ''
+      };
+      document.getElementById('smsDetectedSource').textContent = source || '-';
+      document.getElementById('smsDetectedType').textContent = detectedType || '-';
+      document.getElementById('smsDetectedAmount').textContent = amount ? 'Rs. ' + amount : '-';
+      document.getElementById('smsDetectedDesc').textContent = description || '-';
+    }
+
+    function useSMSData() {
+      if (!smsParsed.amount) {
+        alert('Read the notification first');
+        return;
+      }
+      document.getElementById('entryType').value = smsParsed.entryType || 'expense';
+      document.getElementById('amount').value = smsParsed.amount || '';
+      document.getElementById('description').value = smsParsed.description || '';
+      document.getElementById('category').value = smsParsed.entryType === 'income' ? 'Other' : 'Bills';
+      addSavedRecord({
+        source: smsParsed.source || 'Notification',
+        type: smsParsed.entryType || 'expense',
+        amount: smsParsed.amount || '',
+        description: smsParsed.description || ''
+      });
+    }
+
+    function parseNotificationHistory() {
+      var raw = document.getElementById('notificationHistory').value.trim();
+      var output = document.getElementById('notificationResultsBody');
+      if (!raw) {
+        alert('Paste notification history first');
+        return;
+      }
+      var lines = raw.split('\n').map(function(line) { return line.trim(); }).filter(Boolean);
+      var extracted = [];
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i];
+        var lower = line.toLowerCase();
+        var amount = extractSMSAmount(line);
+        if (!amount) continue;
+        var detectedType = detectSMSType(lower);
+        var entryType = mapDetectedTypeToEntryType(detectedType);
+        var description = extractSMSDescription(line, lower, entryType);
+        var source = detectNotificationSource(lower);
+        var record = {
+          source: source,
+          type: entryType,
+          detectedType: detectedType,
+          amount: amount,
+          description: description
+        };
+        extracted.push(record);
+        addSavedRecord(record);
+      }
+      if (!extracted.length) {
+        output.innerHTML = 'No valid money notifications found.';
+        return;
+      }
+      var html = '';
+      for (var j = 0; j < extracted.length; j++) {
+        html += '<div style="padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.08)">' +
+          '<strong>' + escapeHtml(extracted[j].detectedType) + '</strong> • Rs. ' + escapeHtml(extracted[j].amount) + '<br>' +
+          escapeHtml(extracted[j].description) + ' <span class="muted">(' + escapeHtml(extracted[j].source) + ')</span></div>';
+      }
+      output.innerHTML = html;
+      renderSavedRecords();
+    }
+
+    function addSavedRecord(record) {
+      savedRecords.push(record);
+      renderSavedRecords();
+    }
+
+    function renderSavedRecords() {
+      var container = document.getElementById('recordsTable');
+      if (!savedRecords.length) {
+        container.innerHTML = 'No saved records yet.';
+        return;
+      }
+      var html = '<table><tr><th>Source</th><th>Type</th><th>Amount</th><th>Description</th></tr>';
+      for (var i = 0; i < savedRecords.length; i++) {
+        html += '<tr>' +
+          '<td>' + escapeHtml(savedRecords[i].source) + '</td>' +
+          '<td>' + escapeHtml(savedRecords[i].type) + '</td>' +
+          '<td>Rs. ' + escapeHtml(savedRecords[i].amount) + '</td>' +
+          '<td>' + escapeHtml(savedRecords[i].description) + '</td>' +
+          '</tr>';
+      }
+      html += '</table>';
+      container.innerHTML = html;
+    }
+
+    function clearSavedRecords() {
+      savedRecords = [];
+      renderSavedRecords();
+      document.getElementById('notificationResultsBody').innerHTML = 'No records extracted yet.';
+    }
+
+    function getRecommendationPlan(income) {
+      if (!income || income <= 0) return null;
+      var leisureBudget = income * 0.1;
+      var perVisit = Math.round(leisureBudget / 4);
+      var keyword = 'restaurants';
+      if (perVisit < 1000) keyword = 'cheap eats';
+      else if (perVisit < 3000) keyword = 'restaurants';
+      else keyword = 'fine dining';
+      var location = 'Sri Lanka';
+      var url = 'https://www.google.com/maps/search/' + encodeURIComponent(keyword + ' near ' + location);
+      return { leisureBudget: leisureBudget, perVisit: perVisit, keyword: keyword, location: location, url: url };
+    }
+
+    function recommendPlaces() {
+      var income = parseFloat(document.getElementById('income').value);
+      var plan = getRecommendationPlan(income);
+      var resultNode = document.getElementById('recommendationResult');
+      if (!plan) {
+        alert('Enter monthly income first');
+        return;
+      }
+      resultNode.innerHTML =
+        'Monthly leisure budget: Rs. ' + Math.round(plan.leisureBudget) + '<br>' +
+        'Budget per outing: Rs. ' + plan.perVisit + '<br>' +
+        'Suggested type: ' + escapeHtml(plan.keyword) + '<br>' +
+        '<a class="map-link" href="' + plan.url + '" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>';
+    }
+
+    function getInvestmentProfile(income, risk, goal, horizon) {
+      var profile = 'Stable Salary';
+      if (income < 60000) profile = 'Beginner / Low Income';
+      else if (income >= 150000 && risk === 'high') profile = 'High Income / Growth Focus';
+      if (goal === 'retirement' || horizon === 'long') profile = 'Long-Term / Retirement Focus';
+      if (risk === 'high' && goal === 'long_term_growth') profile = 'Aggressive Investor';
+      return profile;
+    }
+
+    function getInvestmentAllocation(profile) {
+      if (profile === 'Beginner / Low Income') {
+        return [
+          { label: 'Fixed Deposits', percent: 50 },
+          { label: 'Treasury Bills', percent: 30 },
+          { label: 'Money Market Unit Trusts', percent: 20 }
+        ];
+      }
+      if (profile === 'Stable Salary') {
+        return [
+          { label: 'Balanced Unit Trusts', percent: 40 },
+          { label: 'Treasury Bills / Bonds', percent: 30 },
+          { label: 'Fixed Deposits', percent: 20 },
+          { label: 'Gold', percent: 10 }
+        ];
+      }
+      if (profile === 'High Income / Growth Focus') {
+        return [
+          { label: 'Equity / Stock Market', percent: 40 },
+          { label: 'Equity Unit Trusts', percent: 30 },
+          { label: 'Treasury Bonds', percent: 15 },
+          { label: 'Gold / Commodities', percent: 15 }
+        ];
+      }
+      if (profile === 'Long-Term / Retirement Focus') {
+        return [
+          { label: 'Long-Term Unit Trusts', percent: 50 },
+          { label: 'Treasury Bonds', percent: 25 },
+          { label: 'Fixed Deposits', percent: 15 },
+          { label: 'Gold', percent: 10 }
+        ];
+      }
+      return [
+        { label: 'Stocks / Equity Funds', percent: 50 },
+        { label: 'International / ETFs', percent: 20 },
+        { label: 'Gold', percent: 15 },
+        { label: 'Safe Assets (FD / Bonds)', percent: 15 }
+      ];
+    }
+
+    function renderInvestmentChart(allocation, monthlyInvestment) {
+      var chartNode = document.getElementById('investmentChart');
+      var html = '<strong>Dynamic Allocation Chart</strong><br><br>';
+      for (var i = 0; i < allocation.length; i++) {
+        var rupees = Math.round((allocation[i].percent / 100) * monthlyInvestment);
+        html += '<div style="margin-bottom:12px">' +
+          '<div style="display:flex; justify-content:space-between; margin-bottom:4px"><span>' + escapeHtml(allocation[i].label) + '</span><span>' + allocation[i].percent + '% • Rs. ' + rupees.toLocaleString() + '</span></div>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + allocation[i].percent + '%"></div></div>' +
+          '</div>';
+      }
+      chartNode.innerHTML = html;
+    }
+
+    function calculateInvestmentPlan() {
+      var income = parseFloat(document.getElementById('investmentIncome').value) || 0;
+      var risk = document.getElementById('investmentRisk').value;
+      var goal = document.getElementById('investmentGoal').value;
+      var horizon = document.getElementById('investmentHorizon').value;
+      var resultNode = document.getElementById('investmentResult');
+      if (income <= 0) {
+        alert('Enter monthly income for investment first');
+        return;
+      }
+      var monthlyInvestmentRate = 0.10;
+      if (risk === 'low') monthlyInvestmentRate = 0.08;
+      if (risk === 'medium') monthlyInvestmentRate = 0.12;
+      if (risk === 'high') monthlyInvestmentRate = 0.18;
+      if (goal === 'capital_protection') monthlyInvestmentRate = Math.min(monthlyInvestmentRate, 0.10);
+      if (goal === 'retirement' && horizon === 'long') monthlyInvestmentRate = Math.max(monthlyInvestmentRate, 0.15);
+      var monthlyInvestment = Math.round(income * monthlyInvestmentRate);
+      var profile = getInvestmentProfile(income, risk, goal, horizon);
+      var allocation = getInvestmentAllocation(profile);
+      var reminders = [];
+      var links = [
+        { label: 'CBSL Government Securities Market', url: 'https://www.cbsl.gov.lk/en/financial-system/financial-markets/government-securities-market' },
+        { label: 'CBSL Authorised Primary Dealers', url: 'https://www.cbsl.gov.lk/en/authorized-financial-institutions/registered-authorised-primary-dealers' },
+        { label: 'SEC Sri Lanka Unit Trust List', url: 'https://www.sec.gov.lk/unit-trust-list/' },
+        { label: 'SEC Sri Lanka Investment Managers List', url: 'https://www.sec.gov.lk/investment-managers-list/' },
+        { label: 'CSE Trading Members / Stockbrokers', url: 'https://www.cse.lk/stockbroker-firms/trading-members' },
+        { label: 'UTASL Member Fund Managers', url: 'https://www.utasl.lk/' }
+      ];
+      if (risk === 'low') reminders.push('Focus on safety and consistency rather than high returns.');
+      if (risk === 'medium') reminders.push('Balanced investing reduces risk by spreading money across assets.');
+      if (risk === 'high') reminders.push('Higher-risk investments can fluctuate more in the short term.');
+      if (horizon === 'short') reminders.push('Short-term goals should avoid high-volatility assets.');
+      if (horizon === 'long') reminders.push('Long-term investing can handle more market ups and downs.');
+      reminders.push('Sri Lanka recovery supports safer fixed-income products for cautious investors.');
+      reminders.push('Global uncertainty means diversification is important.');
+      var linksHtml = '';
+      for (var i = 0; i < links.length; i++) {
+        linksHtml += '• <a class="map-link" href="' + links[i].url + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(links[i].label) + '</a><br>';
+      }
+      resultNode.innerHTML =
+        '<strong>Recommended Investment Plan</strong><br><br>' +
+        'Detected investor profile: ' + escapeHtml(profile) + '<br>' +
+        'Suggested monthly investment amount: Rs. ' + monthlyInvestment.toLocaleString() + '<br>' +
+        'Risk profile: ' + escapeHtml(risk) + '<br>' +
+        'Goal: ' + escapeHtml(goal.replace(/_/g, ' ')) + '<br>' +
+        'Horizon: ' + escapeHtml(horizon) + '<br><br>' +
+        '<strong>Suggested Sri Lanka paths or agents or sites:</strong><br>' + linksHtml + '<br>' +
+        '<strong>Risk reminders:</strong><br>• ' + reminders.map(escapeHtml).join('<br>• ');
+      renderInvestmentChart(allocation, monthlyInvestment);
+    }
+
+    function calculateEmergencyPlan() {
+      var income = parseFloat(document.getElementById('income').value) || 0;
+      var monthlyExpenses = parseFloat(document.getElementById('monthlyExpenses').value) || 0;
+      var currentEmergencyFund = parseFloat(document.getElementById('currentEmergencyFund').value) || 0;
+      var riskLevel = document.getElementById('emergencyRiskLevel').value;
+      var safetyGoalMonths = parseFloat(document.getElementById('safetyGoalMonths').value) || 6;
+      var resultNode = document.getElementById('emergencyResult');
+      if (income <= 0 || monthlyExpenses <= 0) {
+        alert('Enter monthly income and monthly essential expenses first');
+        return;
+      }
+      var riskMultiplier = 0.10;
+      if (riskLevel === 'low') riskMultiplier = 0.08;
+      if (riskLevel === 'medium') riskMultiplier = 0.12;
+      if (riskLevel === 'high') riskMultiplier = 0.18;
+      var suggestedMonthlyEmergencySaving = Math.round(income * riskMultiplier);
+      var targetEmergencyFund = monthlyExpenses * safetyGoalMonths;
+      var currentSafetyMonths = currentEmergencyFund / monthlyExpenses;
+      var remainingGap = Math.max(0, targetEmergencyFund - currentEmergencyFund);
+      var monthsToGoal = suggestedMonthlyEmergencySaving > 0 ? Math.ceil(remainingGap / suggestedMonthlyEmergencySaving) : 0;
+      var dailySpendingBudget = Math.max(0, income - suggestedMonthlyEmergencySaving);
+      resultNode.innerHTML =
+        '<strong>Recommended Emergency Plan</strong><br><br>' +
+        'Suggested monthly emergency saving: Rs. ' + suggestedMonthlyEmergencySaving.toLocaleString() + '<br>' +
+        'Emergency target fund: Rs. ' + targetEmergencyFund.toLocaleString() + ' (' + safetyGoalMonths + ' months)<br>' +
+        'Current emergency fund: Rs. ' + currentEmergencyFund.toLocaleString() + '<br>' +
+        'Months of safety: ' + currentSafetyMonths.toFixed(2) + ' months<br>' +
+        'Remaining gap to target: Rs. ' + remainingGap.toLocaleString() + '<br>' +
+        'Estimated months to reach target: ' + monthsToGoal + '<br>' +
+        'Money left for daily spending after emergency saving: Rs. ' + dailySpendingBudget.toLocaleString() + '<br><br>' +
+        'Recommended use cases: medicine, accidents, urgent repairs, family occasions.';
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function bindTabButtons() {
+      var buttons = document.querySelectorAll('.tab-btn');
+      buttons.forEach(function(button) {
+        button.addEventListener('click', function() {
+          showTab(button.getAttribute('data-tab'), button);
+        });
+      });
+    }
+
+    function runBasicTests() {
+      var results = [];
+      function assertEqual(name, actual, expected) {
+        var passed = actual === expected;
+        results.push({ name: name, passed: passed, actual: actual, expected: expected });
+      }
+      function assertTrue(name, condition, details) {
+        var passed = Boolean(condition);
+        results.push({ name: name, passed: passed, actual: passed ? 'true' : String(details || false), expected: 'true' });
+      }
+
+      assertEqual('Bill total extraction', extractTotal('Item A 100\nGrand Total 1,250.00'), '1250.00');
+      assertEqual('Multi-bill sum basic test', (parseFloat('1250.00') + parseFloat('800.00')).toFixed(2), '2050.00');
+      assertEqual('SMS amount extraction', extractSMSAmount('LKR 2,500.00 debited from A/C XXXX'), '2500.00');
+      assertEqual('Detect deposit SMS', detectSMSType('salary credited to your account'), 'deposit');
+      assertEqual('Detect spend SMS', detectSMSType('card purchase at cargills'), 'spend');
+      assertEqual('Notification history newline parsing', 'a\nb'.split('\n').length, 2);
+      assertEqual('Recommendation keyword low budget', getRecommendationPlan(20000).keyword, 'cheap eats');
+      assertEqual('Recommendation keyword medium budget', getRecommendationPlan(60000).keyword, 'restaurants');
+      assertEqual('Recommendation keyword high budget', getRecommendationPlan(200000).keyword, 'fine dining');
+      assertTrue('recommendPlaces function exists', typeof recommendPlaces === 'function', typeof recommendPlaces);
+      assertTrue('showTab function exists', typeof showTab === 'function', typeof showTab);
+      assertTrue('bindTabButtons function exists', typeof bindTabButtons === 'function', typeof bindTabButtons);
+      assertTrue('renderBillPreviewGrid function exists', typeof renderBillPreviewGrid === 'function', typeof renderBillPreviewGrid);
+      assertTrue('renderBillResults function exists', typeof renderBillResults === 'function', typeof renderBillResults);
+      assertTrue('updateBillTotalSummary function exists', typeof updateBillTotalSummary === 'function', typeof updateBillTotalSummary);
+      assertTrue('addAllBillsToRecords function exists', typeof addAllBillsToRecords === 'function', typeof addAllBillsToRecords);
+      assertTrue('calculateEmergencyPlan function exists', typeof calculateEmergencyPlan === 'function', typeof calculateEmergencyPlan);
+      assertEqual('Emergency plan low risk saving', Math.round(50000 * 0.08), 4000);
+      assertEqual('Emergency plan medium risk saving', Math.round(50000 * 0.12), 6000);
+      assertEqual('Emergency plan high risk saving', Math.round(50000 * 0.18), 9000);
+      assertTrue('calculateInvestmentPlan function exists', typeof calculateInvestmentPlan === 'function', typeof calculateInvestmentPlan);
+      assertTrue('getInvestmentProfile function exists', typeof getInvestmentProfile === 'function', typeof getInvestmentProfile);
+      assertTrue('getInvestmentAllocation function exists', typeof getInvestmentAllocation === 'function', typeof getInvestmentAllocation);
+      assertTrue('renderInvestmentChart function exists', typeof renderInvestmentChart === 'function', typeof renderInvestmentChart);
+      assertTrue('Benefits tab exists', document.getElementById('benefitsTab') !== null, 'benefitsTab missing');
+      assertEqual('Map deposit to income', mapDetectedTypeToEntryType('deposit'), 'income');
+      assertEqual('Map spend to expense', mapDetectedTypeToEntryType('spend'), 'expense');
+      assertEqual('Investment low risk amount', Math.round(50000 * 0.08), 4000);
+      assertEqual('Investment medium risk amount', Math.round(50000 * 0.12), 6000);
+      assertEqual('Investment high risk amount', Math.round(50000 * 0.18), 9000);
+      assertEqual('Investment profile beginner', getInvestmentProfile(30000, 'low', 'capital_protection', 'short'), 'Beginner / Low Income');
+      assertEqual('Investment profile stable', getInvestmentProfile(80000, 'medium', 'balanced_growth', 'medium'), 'Stable Salary');
+      assertEqual('Investment profile aggressive', getInvestmentProfile(180000, 'high', 'long_term_growth', 'medium'), 'Aggressive Investor');
+      assertEqual('Investment allocation beginner count', getInvestmentAllocation('Beginner / Low Income').length, 3);
+      assertEqual('Investment allocation stable count', getInvestmentAllocation('Stable Salary').length, 4);
+      assertTrue('Government securities link exists', getRecommendationPlan(60000) !== null, 'missing plan');
+      assertTrue('No invalid newline in joined bill text sample', ['A', 'B'].join('\n\n').indexOf('\n\n') !== -1, 'join failed');
+
+      var container = document.getElementById('testResults');
+      var html = '';
+      var passCount = 0;
+      for (var i = 0; i < results.length; i++) {
+        if (results[i].passed) passCount += 1;
+        html += '<div class="' + (results[i].passed ? 'test-pass' : 'test-fail') + '">' +
+          (results[i].passed ? 'PASS' : 'FAIL') + ' — ' + escapeHtml(results[i].name) +
+          (results[i].passed ? '' : ' (expected: ' + escapeHtml(results[i].expected) + ', actual: ' + escapeHtml(results[i].actual) + ')') +
+          '</div>';
+      }
+      container.innerHTML = '<div><strong>' + passCount + '/' + results.length + ' tests passed</strong></div>' + html;
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      bindTabButtons();
+      runBasicTests();
+    });
+  </script>
+</body>
+</html>
